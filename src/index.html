@@ -26,12 +26,15 @@
 <canvas id="face" width="48" height="48" role="img" aria-label="기억이 돌아올수록 또렷해지는 요키"></canvas>
 <div class="goal"><h2 id="goal"></h2><p id="where"></p><div class="row" id="objs"></div></div>
 </section>
-<footer id="tools" hidden><button id="story">이야기 다시 보기</button><button id="hintBtn">힌트</button><button id="reset">처음부터</button></footer>
+<footer id="tools" hidden><button id="story">이야기 다시 보기</button><button id="hintBtn">힌트</button><button id="reset">처음부터</button><span class="snd"><button id="mute">소리 끄기</button><label for="vol">크기</label><input type="range" id="vol" min="0" max="100" value="50"></span></footer>
 </main>
 <dialog id="dlg" aria-labelledby="dt"><div class="dh"><h2 id="dt"></h2><button id="x">닫기</button></div><div id="body"></div></dialog>
 <dialog id="talk" aria-label="이야기"><div class="say"><canvas id="tface" width="48" height="48" aria-hidden="true"></canvas><div><b id="who"></b><p id="line" aria-live="polite"></p></div></div><div class="row end"><button id="skip">건너뛰기</button><button class="go" id="next">다음</button></div></dialog>
 <script>{{file:vendor/pixelfx.js}}</script>
 <script>const ART={room:"{{file:art/room.png}}",hall:"{{file:art/hall.png}}"};</script>
+<script>
+{{file:music.js}}
+</script>
 <script>
 {{file:story.js}}
 </script>

@@ -77,3 +77,5 @@ input[type=range]{padding:0;border:0;background:none;accent-color:var(--or)}
 #mon{width:100%}
 @media(max-width:700px){#intro{grid-template-columns:minmax(0,1fr)}h1{font-size:30px}#title{padding:8px 12px}#task{grid-template-columns:64px minmax(0,1fr);gap:12px;padding:10px}#face{width:64px;height:64px}.say{grid-template-columns:72px minmax(0,1fr);gap:12px}#tface{width:72px;height:72px}#spots span{font-size:13px;line-height:1.3;padding:0 3px}}
 @media(prefers-reduced-motion:reduce){#spots button{animation:none}}
+.snd{display:flex;gap:8px;align-items:center;margin-left:auto}.snd input{width:120px}
+@media(max-width:700px){.snd{margin-left:0}}

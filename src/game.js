@@ -184,6 +184,7 @@ const drawObjs = () => {
   $('spots').innerHTML = on ? objs().filter((k) => hot[k]).map((k) => { const [x, y, w, h] = hot[k]; return `<button data-o="${k}" class="${[k !== s.lock && S.seen[k] ? 'done' : '', x > 330 ? 'right' : '', y < 30 ? 'in' : ''].join(' ')}" style="left:${x / 4.8}%;top:${y / 2.48}%;width:${w / 4.8}%;height:${h / 2.48}%"><span>${NAMES[k]}</span></button>`; }).join('') : '';
 };
 const fmt = (s) => { const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return `${h}:${String(m).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`; };
+const music = () => MUSIC.play(!S.t0 ? null : S.end ? 'end' : S.twist ? 'twist' : step().act === 1 ? 'room' : 'hall');
 const clock = () => { if (!S.t0) return; const r = LIMIT - Math.floor(((S.end || Date.now()) - S.t0) / 1000); $('time').textContent = r >= 0 ? fmt(r) : `+${fmt(-r)}`; $('time').classList.toggle('over', r < 0); };
 const draw = () => {
   const on = !!S.t0, s = step();
@@ -195,12 +196,12 @@ const draw = () => {
   $('goal').textContent = S.end ? '모두 탈출했다!' : s.k === 'exit' && S.twist ? GOAL2 : s.goal;
   $('where').textContent = S.end ? '' : `되찾은 기억 ${Math.min(S.step, 12)} / 12`;
   portrait('face', Math.min(12, S.step));
-  drawObjs(); clock();
+  drawObjs(); clock(); music();
 };
 
 /* ---------- 이야기 ---------- */
 let lines = [], li = 0, after = null;
-const line = () => { const [w, t] = lines[li]; $('who').textContent = w; $('line').textContent = t; $('tface').style.visibility = w ? '' : 'hidden'; $('next').textContent = li === lines.length - 1 ? '확인' : '다음'; };
+const line = () => { MUSIC.fx('talk'); const [w, t] = lines[li]; $('who').textContent = w; $('line').textContent = t; $('tface').style.visibility = w ? '' : 'hidden'; $('next').textContent = li === lines.length - 1 ? '확인' : '다음'; };
 const tell = (l, then) => { if ($('dlg').open) $('dlg').close(); lines = l; li = 0; after = then || null; portrait('tface', Math.min(12, S.step)); line(); if (!$('talk').open) $('talk').showModal(); $('next').focus(); };
 const endTalk = () => { $('talk').close(); };
 $('talk').addEventListener('close', () => { const f = after; after = null; f?.(); });
@@ -210,7 +211,7 @@ const intro = (s) => [...(s.intro || []), ...s.talk.map((t) => ['요키', t])];
 const twistLines = () => (S.team ? TWIST : [...TWIST.slice(0, -1), ['요키', TWIST_SOLO]]);
 
 const solve = () => {
-  const s = step(); sparkle(s.lock); $('dlg').close();
+  const s = step(); MUSIC.fx('open'); sparkle(s.lock); $('dlg').close();
   if (s.k === 'exit') { S.end = Date.now(); save(); draw(); play(PFX.fx.confetti, { x: 240, y: 200 }); [130, 240, 350].forEach((x, i) => setTimeout(() => play(PFX.fx.firework, { x, y: 95 - i * 10, seed: i + 3 }), i * 700)); setTimeout(() => tell(ENDING, finish), calm ? 0 : 1500); return; }
   S.step++; S.seen = {}; rk = un = null; toys.clear(); save();
   draw();
@@ -234,7 +235,7 @@ $('reset').addEventListener('click', () => { const b = $('reset'); if (!arm) { b
 $('x').addEventListener('click', () => $('dlg').close());
 $('dlg').addEventListener('click', (e) => { if (e.target === $('dlg')) $('dlg').close(); });
 $('dlg').addEventListener('close', () => { cur = null; });
-const msg = (t, ok) => { const m = $('body').querySelector('.msg'); if (m) { m.textContent = t; m.className = `msg ${ok ? 'ok' : 'bad'}`; } };
+const msg = (t, ok) => { const m = $('body').querySelector('.msg'); if (m) { m.textContent = t; m.className = `msg ${ok ? 'ok' : 'bad'}`; if (!ok) MUSIC.fx('wrong'); } };
 $('body').addEventListener('submit', (e) => {
   e.preventDefault();
   const s = step(), v = norm($(`in-${s.k}`).value); if (!v) return;
@@ -255,6 +256,16 @@ $('body').addEventListener('click', async (e) => {
   else if (b.id === 'pp') { run = !run; b.textContent = run ? '일시정지' : '재생'; }
   else if (b.id === 'copy') { const t = `[마지막 동기화] ${teamName()} · ${$('score').textContent} · 힌트 ${nHints()}개`; try { await navigator.clipboard.writeText(t); msg('복사했습니다.', 1); } catch { msg(t, 1); } }
 });
+
+// 소리 설정은 진행 상황과 따로 저장해서 처음부터 다시 해도 남는다
+let sound = { on: true, level: .5 };
+try { sound = { ...sound, ...JSON.parse(localStorage.getItem('last-sync-sound')) }; } catch { /* 기본값을 쓴다 */ }
+const setSound = (o) => { sound = { ...sound, ...o }; MUSIC.set(sound); $('mute').textContent = sound.on ? '소리 끄기' : '소리 켜기'; $('vol').value = sound.level * 100; try { localStorage.setItem('last-sync-sound', JSON.stringify(sound)); } catch { /* 저장 없이 계속한다 */ } };
+$('mute').addEventListener('click', () => setSound({ on: !sound.on }));
+$('vol').addEventListener('input', (e) => setSound({ level: e.target.value / 100, on: true }));
+for (const n of ['pointerdown', 'keydown']) document.addEventListener(n, () => MUSIC.wake(), true);
+document.addEventListener('visibilitychange', () => MUSIC.hide(document.hidden));
+setSound({});
 
 const boot = (d) => { load(d); draw(); if (S.end) finish(); };
 for (const k of ['room', 'hall']) { const i = new Image(); i.onload = () => { bg[k] = i; }; i.src = ART[k]; }

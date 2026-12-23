@@ -4,253 +4,39 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>마지막 동기화</title>
-<meta name="claude:search" content="A Korean point-and-click escape room set in an orange-lit server room at night. A team searches the room, solves seven CRDT puzzles about ordering, tombstones, spreadsheets and syncing, and opens the door before 45 minutes run out. Has a sleepy Yorkshire terrier who gives hints, an inventory, a timer and a result screen. Also: 방탈출, escape game, puzzle room.">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;600&display=swap">
+<meta name="claude:search" content="A Korean pixel-art escape room played in the browser. A lost Yorkshire terrier called Yorkie guides a team through thirteen steps, one lock at a time, across a server room and a backstage hall. Puzzles cover CRDT ordering, tombstones, spreadsheets, checkpoints, binary decoding and undo, and five teams join their clues for the last door. Also: 방탈출, escape game, puzzle room, retro 16-bit look.">
 <style>
-:root{color-scheme:dark;--bg:#2a1a17;--panel:#3a2520;--ink:#fff3e6;--soft:#e3c4ae;--line:#6b4539;--or:#fc8539;--yl:#fdc433;--gr:#23c176;--bl:#3c9af1;--rd:#ff6b6f;--pp:#9f7dff;--paper:#fff6e8;--pink:#33231d}
-*{box-sizing:border-box;min-width:0}
-[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
-code,.mono{font-family:"Roboto Mono",Consolas,monospace;font-size:.94em}
-button,input{font:inherit;color:inherit}
-button{min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:8px;background:var(--panel);cursor:pointer;font-weight:600}
-button:hover{border-color:var(--or)}
-button.go{background:var(--or);border-color:var(--or);color:#2a1408}
-button:disabled{opacity:.45;cursor:default}
-input{min-height:44px;padding:8px 14px;border-radius:8px;border:1px solid #a88a78;background:#fffdf8;color:#33231d;font-size:16px}
-:focus-visible{outline:3px solid var(--yl);outline-offset:2px}
-main{max-width:1240px;margin:auto;padding:14px 16px 40px}
-.bar{display:flex;gap:10px 18px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
-.bar b{font-size:19px}.bar .sp{flex:1}
-#time{font:600 26px/1 "Roboto Mono",monospace;font-variant-numeric:tabular-nums}
-#time.over{color:var(--rd)}
-.view{overflow-x:auto;border-radius:14px;background:#a8441f}
-svg.room{display:block;width:100%;min-width:780px;height:auto}
-.hot{cursor:pointer;outline:none}
-.hot:hover>.ring,.hot:focus-visible>.ring{opacity:1}
-.ring{opacity:0;fill:none;stroke:var(--yl);stroke-width:4}
-#intro{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px 40px;align-items:end;padding:22px 4px}
-h1{font-size:clamp(34px,5vw,52px);line-height:1.05;margin:0 0 12px;font-weight:800}
-h2{font-size:24px;line-height:1.25;margin:0 0 10px}
-h3{font-size:17px;margin:18px 0 6px}
-p{margin:0 0 12px;max-width:68ch}
-form{display:flex;gap:8px;flex-wrap:wrap;align-items:end}
-form label{display:grid;gap:4px;font-weight:600;flex:1 1 180px}
-form input{width:100%}
-.nav,.inv{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.nav button.done::after{content:" ✓";color:var(--gr)}
-.inv button{background:var(--paper);color:var(--pink);border-color:var(--paper)}
-.sub{color:var(--soft);font-size:14px;margin:16px 0 0}
-#say{min-height:26px;margin:12px 0 0;font-weight:600}
-dialog{width:min(760px,calc(100vw - 24px));max-height:calc(100dvh - 24px);border:0;border-radius:16px;padding:0;background:var(--panel);color:var(--ink);overflow:auto}
-dialog::backdrop{background:#150b09cc}
-.dh{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:16px 20px 0}
-.dh h2{margin:0}
-#body{padding:14px 20px 22px}
-.paper{background:var(--paper);color:var(--pink);border-radius:6px;padding:16px 18px;margin:0 0 14px}
-.paper :last-child{margin-bottom:0}
-.msg{min-height:26px;margin:10px 0 0;font-weight:600}
-.msg.bad{color:#ffaaa4}.msg.ok{color:#6fe3ac}
-.scroll{overflow-x:auto}
-table{border-collapse:collapse;width:100%;font-size:15px}
-th,td{padding:7px 8px;text-align:left;border-bottom:1px solid #d9c4b2;white-space:nowrap}
-.tape{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:6px}
-.tape div{border:1px dashed #b99c88;border-radius:4px;padding:6px 10px;font-size:14px}
-.sheet td,.sheet th{border:1px solid #d9c4b2;text-align:center;padding:10px}
-.sheet th{background:#f1dcc4}
-.toys{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:8px;margin-bottom:12px}
-.toys button{font-weight:500;line-height:1.35;padding:10px}
-.toys button[aria-pressed=true]{background:var(--paper);color:var(--pink);border-color:var(--yl);box-shadow:0 0 0 2px var(--yl)}
-.reps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}
-.rep{border:1px solid var(--line);border-radius:10px;padding:12px}
-.dots{display:flex;gap:6px;margin:8px 0}
-.dots i{width:22px;height:22px;border-radius:50%;border:2px solid #8d6657}
-.srv{background:#25130f}
-.cards{display:grid;gap:8px;margin-bottom:12px}
-.card{background:var(--paper);color:var(--pink);border-radius:6px;padding:10px 14px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.hint{border-top:1px solid var(--line);padding:12px 0}
-.hint p{margin:6px 0}
-input[type=range]{width:100%;padding:0;background:none;border:0;accent-color:var(--or)}
-.mon{display:block;width:100%;background:#1c1210;border-radius:8px}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.score{font:600 52px/1.1 "Roboto Mono",monospace;margin:6px 0 14px}
-@media(max-width:640px){#intro{grid-template-columns:minmax(0,1fr)}.bar b{width:100%}}
+@font-face{font-family:Galmuri14;src:url({{file:fonts/Galmuri14.woff2}}) format("woff2");font-display:block}
+{{file:style.css}}
 </style>
 </head>
 <body>
 <main>
-<div class="bar" id="hud" hidden><b id="team"></b><span id="time" role="timer">45:00</span><span id="prog"></span><span class="sp"></span><button id="hintBtn">힌트 (기록 +1분)</button><button id="reset">처음부터</button></div>
-<div class="view"><svg class="room" viewBox="0 0 1200 620" role="group" aria-label="밤의 서버실">
-<defs>
-<linearGradient id="wall" x1="0" x2="1"><stop offset="0" stop-color="#8f3518"/><stop offset=".45" stop-color="#d9652d"/><stop offset="1" stop-color="#8a3216"/></linearGradient>
-<linearGradient id="fl" x2="0" y2="1"><stop offset="0" stop-color="#5b3022"/><stop offset="1" stop-color="#37190f"/></linearGradient>
-<linearGradient id="sky" x2="0" y2="1"><stop offset="0" stop-color="#2d1b4e"/><stop offset="1" stop-color="#b14b78"/></linearGradient>
-<linearGradient id="lamp" x2="0" y2="1"><stop offset="0" stop-color="#ffd98a" stop-opacity=".55"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></linearGradient>
-</defs>
-<rect width="1200" height="470" fill="url(#wall)"/><rect y="458" width="1200" height="14" fill="#6d2a14"/><rect y="470" width="1200" height="150" fill="url(#fl)"/>
-<path d="M0 520H1200M0 575H1200M180 470 90 620M420 470 370 620M660 470 670 620M900 470 980 620" stroke="#2b120b" stroke-width="2" opacity=".6"/>
-<path d="M520 0H620L800 470H340Z" fill="url(#lamp)"/><path d="M570 0V34" stroke="#3a1a10" stroke-width="5"/><path d="M518 66Q570 6 622 66Z" fill="#3a1a10"/><ellipse cx="570" cy="67" rx="50" ry="8" fill="#ffe9b0"/>
-<g><rect x="262" y="58" width="120" height="110" rx="4" fill="#4a2112"/><rect x="270" y="66" width="104" height="94" fill="url(#sky)"/><circle cx="346" cy="92" r="13" fill="#ffe9b0"/><path d="M270 160V132l18-9 14 11 20-22 18 18 34-14V160Z" fill="#22122f"/><path d="M322 66V160" stroke="#4a2112" stroke-width="5"/></g>
-<!-- rack -->
-<g class="hot" data-o="rack"><rect x="42" y="96" width="176" height="384" rx="8" fill="#231512"/><rect x="56" y="110" width="148" height="356" fill="#120a08"/><g id="units"></g><rect class="ring" x="34" y="88" width="192" height="400" rx="12"/></g>
-<!-- photo -->
-<g class="hot" data-o="photo"><rect x="262" y="196" width="150" height="92" fill="#f3d9b0"/><rect x="270" y="204" width="134" height="76" fill="#7fc3c9"/><g id="pdogs"></g><rect class="ring" x="254" y="188" width="166" height="108" rx="6"/></g>
-<!-- board -->
-<g class="hot" data-o="board"><rect x="646" y="78" width="236" height="150" rx="4" fill="#d8c6b4"/><rect x="654" y="86" width="220" height="134" fill="#fffaf2"/><text x="670" y="116" font-size="19" font-weight="800" fill="#c94a19">동기화 규칙</text><path d="M670 136h150M670 156h184M670 176h120" stroke="#6e6966" stroke-width="4" stroke-linecap="round"/><path d="M812 200l18-14m0 0-12-1m12 1-3 11" stroke="#3c9af1" stroke-width="4" fill="none"/><rect x="720" y="226" width="80" height="8" fill="#a88a78"/><rect class="ring" x="638" y="70" width="252" height="170" rx="8"/></g>
-<!-- desk -->
-<rect x="286" y="388" width="440" height="18" rx="3" fill="#a5582c"/><rect x="286" y="402" width="440" height="6" fill="#6d3317"/><rect x="300" y="408" width="18" height="98" fill="#7b3d1d"/><rect x="694" y="408" width="18" height="98" fill="#5f2c13"/><ellipse cx="506" cy="508" rx="230" ry="10" fill="#1d0c07" opacity=".5"/>
-<g class="hot" data-o="monitor"><rect x="430" y="262" width="176" height="108" rx="8" fill="#231512"/><rect x="438" y="270" width="160" height="92" fill="#3a2430"/><path d="M462 292l14 6-6 3-3 6zM500 320l14 6-6 3-3 6zM548 296l14 6-6 3-3 6zM568 334l14 6-6 3-3 6z" fill="#fc8539"/><path d="M500 320l14 6-6 3-3 6z" fill="#23c176"/><path d="M548 296l14 6-6 3-3 6z" fill="#9f7dff"/><path d="M568 334l14 6-6 3-3 6z" fill="#3c9af1"/><rect x="508" y="370" width="20" height="12" fill="#231512"/><rect x="484" y="380" width="68" height="8" rx="3" fill="#231512"/><rect class="ring" x="422" y="254" width="192" height="138" rx="10"/></g>
-<g class="hot" data-o="log"><rect x="322" y="348" width="88" height="40" rx="5" fill="#e9dccd"/><rect x="332" y="318" width="66" height="34" fill="#fffaf2"/><path d="M340 328h48M340 336h40M340 344h46" stroke="#a88a78" stroke-width="3"/><rect x="322" y="366" width="88" height="22" fill="#c5b09c"/><circle cx="398" cy="358" r="4" fill="#23c176"/><rect class="ring" x="314" y="310" width="104" height="84" rx="8"/></g>
-<g class="hot" data-o="sheet"><path d="M632 338h76l8 46h-92z" fill="#f6e7d6"/><path d="M637 343h66l5 35h-77z" fill="#fff"/><path d="M653 343l-3 35M670 343v35M687 343l3 35M635 354h70M633 366h73" stroke="#b8651a" stroke-width="2"/><rect x="618" y="383" width="104" height="6" rx="3" fill="#c5b09c"/><rect class="ring" x="614" y="328" width="112" height="66" rx="8"/></g>
-<g class="hot" data-o="drawer"><rect x="560" y="410" width="126" height="54" rx="3" fill="#8b4722"/><rect x="568" y="418" width="110" height="38" fill="#a5582c"/><rect x="606" y="430" width="34" height="8" rx="4" fill="#fdc433"/><rect class="ring" x="552" y="404" width="142" height="68" rx="6"/></g>
-<!-- dog -->
-<g class="hot" data-o="dog"><ellipse cx="430" cy="556" rx="112" ry="26" fill="#7d2f45"/><ellipse cx="430" cy="548" rx="94" ry="17" fill="#a64560"/><path d="M356 546q-4-54 58-58h54q42 8 38 58z" fill="#5a5566"/><path d="M356 546q14-46 66-44l-8 44z" fill="#6f6a7c"/><g id="dogface" transform="translate(386 482)"></g><rect class="ring" x="308" y="426" width="244" height="162" rx="14"/></g>
-<!-- shelf -->
-<rect x="908" y="250" width="0" height="0"/>
-<rect x="742" y="318" width="170" height="12" fill="#6d3317"/><path d="M758 330v20M896 330v20" stroke="#5f2c13" stroke-width="8"/>
-<g class="hot" data-o="tin"><rect x="752" y="262" width="62" height="56" rx="6" fill="#23808a"/><rect x="752" y="262" width="22" height="56" rx="6" fill="#3aa3ab"/><rect x="746" y="250" width="74" height="16" rx="5" fill="#18616a"/><path d="M768 294q-8-9 1-11 6 0 7 5h14q1-5 7-5 9 2 1 11 8 9-1 11-6 0-7-5h-14q-1 5-7 5-9-2-1-11z" fill="#ffe9c9"/><rect class="ring" x="738" y="242" width="90" height="84" rx="8"/></g>
-<g class="hot" data-o="iron"><path d="M836 302h64l-5 16h-54z" fill="#2b2320"/><path d="M834 300q34-44 68 0z" fill="#544740"/><path d="M842 296q12-24 30-24" stroke="#8c7a70" stroke-width="4" fill="none"/><rect x="898" y="292" width="24" height="8" rx="4" fill="#fc8539"/><circle cx="868" cy="310" r="3" fill="#ff6b6f"/><rect class="ring" x="828" y="264" width="100" height="62" rx="8"/></g>
-<g class="hot" data-o="safe"><rect x="752" y="386" width="136" height="112" rx="8" fill="#38514f"/><rect x="752" y="386" width="136" height="16" rx="8" fill="#55736f"/><rect x="766" y="408" width="108" height="76" rx="4" fill="#466461"/><circle cx="804" cy="446" r="20" fill="#dfe5da"/><path d="M804 430v32M788 446h32" stroke="#38514f" stroke-width="5"/><rect x="842" y="428" width="9" height="36" rx="4" fill="#dfe5da"/><rect class="ring" x="744" y="378" width="152" height="128" rx="12"/></g>
-<g class="hot" data-o="bin"><ellipse cx="622" cy="578" rx="52" ry="9" fill="#1d0c07" opacity=".5"/><path d="M580 498h84l-10 80h-64z" fill="#3c7fc0"/><path d="M580 498h30l2 80h-22z" fill="#5b9fe0"/><ellipse cx="622" cy="498" rx="44" ry="10" fill="#1d3f63"/><circle cx="606" cy="492" r="11" fill="#c9e04b"/><path d="M628 496l16-16 7 7-12 12z" fill="#fff3e6"/><rect class="ring" x="566" y="472" width="112" height="116" rx="10"/></g>
-<!-- door -->
-<g class="hot" data-o="door"><rect x="952" y="112" width="188" height="372" fill="#4a2112"/><rect id="leaf" x="966" y="126" width="160" height="358" fill="#f0b23b"/><rect x="984" y="146" width="124" height="116" fill="#d6962a"/><rect x="984" y="284" width="124" height="180" fill="#d6962a"/><rect x="1006" y="162" width="80" height="84" rx="4" fill="#33170e"/><text x="1046" y="198" text-anchor="middle" font-size="17" font-weight="800" fill="#ffe2a8">Yorkie</text><text x="1046" y="220" text-anchor="middle" font-size="17" font-weight="800" fill="#ffe2a8">night</text><rect x="1088" y="330" width="30" height="48" rx="4" fill="#2a1a17"/><circle id="led" cx="1103" cy="342" r="5" fill="#ff6b6f"/><path d="M1094 354h18M1094 362h18M1094 370h18" stroke="#c5b09c" stroke-width="3" stroke-dasharray="4 3"/><rect class="ring" x="944" y="104" width="204" height="388" rx="8"/></g>
-</svg></div>
-<section id="intro"><div><h1>마지막 동기화</h1><p>행사 시작 45분 전, 서버실 문이 잠겼습니다. 밤새 오프라인으로 일한 강아지 네 마리의 문서가 서로 달라졌기 때문입니다. 단서를 찾아 모든 복제본을 하나로 맞추고, 문을 여세요.</p><p>CRDT를 몰라도 됩니다. 필요한 규칙은 모두 방 안에 있습니다. 방 안의 물건을 눌러 조사하고, 막히면 졸고 있는 요키를 깨우세요.</p></div>
-<form id="start"><label>팀 이름<input id="tname" maxlength="20" autocomplete="off" placeholder="예: 툼스톤 수거반"></label><button class="go">방에 들어가기</button></form></section>
-<section id="play" hidden><p id="say" role="status"></p><p class="sub">조사할 곳</p><div class="nav" id="nav"></div><div id="invw" hidden><p class="sub">가진 물건</p><div class="inv" id="inv"></div></div></section>
+<header id="hud" hidden>
+<div class="where"><b id="act"></b><span id="count"></span></div>
+<ol id="steps" aria-label="진행 단계"></ol>
+<span id="time" role="timer"></span>
+</header>
+<div id="stage"><canvas id="cv" width="480" height="248" role="img" aria-label="도트로 그린 방"></canvas><div id="spots"></div><div id="title"><h1>마지막 동기화</h1></div></div>
+<section id="intro">
+<p>요키의 기억을 순서대로 되찾아 문을 여는 웹 방탈출입니다. 한 번에 잠금 하나씩, 모두 13단계입니다. CRDT를 몰라도 필요한 규칙은 그때그때 나옵니다.</p>
+<form id="start"><fieldset><legend>우리 팀 번호</legend><div class="pick" id="pick"></div></fieldset><button class="go">시작하기</button></form>
+</section>
+<section id="task" hidden>
+<canvas id="face" width="48" height="48" role="img" aria-label="기억이 돌아올수록 또렷해지는 요키"></canvas>
+<div class="goal"><h2 id="goal"></h2><p id="where"></p><div class="row" id="objs"></div></div>
+</section>
+<footer id="tools" hidden><button id="story">이야기 다시 보기</button><button id="hintBtn">힌트</button><button id="reset">처음부터</button></footer>
 </main>
 <dialog id="dlg" aria-labelledby="dt"><div class="dh"><h2 id="dt"></h2><button id="x">닫기</button></div><div id="body"></div></dialog>
+<dialog id="talk" aria-label="이야기"><div class="say"><canvas id="tface" width="48" height="48" aria-hidden="true"></canvas><div><b id="who"></b><p id="line" aria-live="polite"></p></div></div><div class="row end"><button id="skip">건너뛰기</button><button class="go" id="next">다음</button></div></dialog>
+<script>{{file:vendor/pixelfx.js}}</script>
+<script>const ART={room:"{{file:art/room.png}}",hall:"{{file:art/hall.png}}"};</script>
 <script>
-{
-const $=i=>document.getElementById(i), LIMIT=45*60, KEY='last-sync-v1';
-const C={o:'#fc8539',g:'#23c176',p:'#9f7dff',b:'#3c9af1'};
-// 정답은 개발자 도구로 바로 읽히지 않도록 해시와 base64로만 둔다. 정답은 진행자용 문서에 있다.
-const h=s=>{let x=2166136261;for(const c of s)x=Math.imul(x^c.charCodeAt(0),16777619);return(x>>>0).toString(36)};
-const dec=s=>new TextDecoder().decode(Uint8Array.from(atob(s),c=>c.charCodeAt(0)));
-const norm=s=>s.trim().toUpperCase().replace(/\s/g,'');
-const fresh=()=>({team:'',t0:0,end:0,solved:{},hints:{},items:[],seen:{}});
-let S=fresh();
-const load=d=>{if(d&&d.solved)S={...fresh(),...d}};
-try{load(JSON.parse(localStorage.getItem(KEY)))}catch{}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
-
-/* ---------- 그림 ---------- */
-const face=(collar)=>`<path d="M2 14L-4-26 22-6zM86 14L92-26 66-6z" fill="#b9682f"/><path d="M4 4L1-15 14-4zM84 4L87-15 74-4z" fill="#f0b6a0"/><ellipse cx="44" cy="28" rx="44" ry="38" fill="#d88a45"/><path d="M44-10Q14-6 10 26 22 8 44 8 66 8 78 26 74-6 44-10Z" fill="#5a5566"/><path d="M16 34Q10 74 30 76 44 62 58 76 78 74 72 34 58 46 44 40 30 46 16 34Z" fill="#f2b877"/><ellipse cx="44" cy="41" rx="8" ry="6" fill="#2a1512"/><path d="M44 47v7m0 0q-6 6-11 1m11-1q6 6 11 1" stroke="#2a1512" stroke-width="2.5" fill="none"/>${collar?`<circle cx="27" cy="26" r="5" fill="#2a1512"/><circle cx="61" cy="26" r="5" fill="#2a1512"/><path d="M14 72q30 18 60 0v12q-30 16-60 0z" fill="${collar}"/>`:`<path d="M20 27q7 6 14 0M54 27q7 6 14 0" stroke="#2a1512" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M34-14l10 6 10-6v-10l-10 6-10-6z" fill="#fc8539"/>`}`;
-$('dogface').innerHTML=face();
-const order=['g','o','p','b'];
-$('pdogs').innerHTML=order.map((c,i)=>`<g transform="translate(${276+i*32} 234) scale(.33)">${face(C[c])}</g>`).join('');
-const units=()=>{$('units').innerHTML=[0,1,2,3,4,5,6].map(i=>`<rect x="64" y="${120+i*48}" width="132" height="38" rx="3" fill="${i%2?'#33211c':'#3d2822'}"/>`+[0,1,2,3].map(k=>`<circle cx="${80+k*16}" cy="${139+i*48}" r="4.5" fill="${S.solved.rack?'#23c176':(i+k)%3?'#6b4539':Object.values(C)[k]}"/>`).join('')+`<path d="M150 ${133+i*48}h36M150 ${139+i*48}h36M150 ${145+i*48}h36" stroke="#120a08" stroke-width="3"/>`).join('')};
-
-/* ---------- 데이터 ---------- */
-const NAMES={board:'화이트보드',photo:'단체 사진',monitor:'모니터',log:'프린터',drawer:'책상 서랍',sheet:'노트북',iron:'와플 기계',tin:'간식통',safe:'금고',bin:'휴지통',rack:'서버 랙',door:'출입문'};
-const STAGES=['drawer','safe','tin','iron','bin','rack','door'];
-const ITEMS={
- tape:{n:'입력 기록 테이프',h:()=>`<p>간식통에 적힐 글자를 셋이 동시에 입력했다. 각 줄은 요청이 <strong>서버에 도착한 순서가 아니라 뒤섞여</strong> 있다.</p><div class="paper tape mono">${TAPE.map(t=>`<div>${t}</div>`).join('')}</div><p><code>HEAD</code>는 글의 맨 앞이다.</p>`},
- memo:{n:'접힌 메모',h:()=>`<div class="paper"><p>와플 기계 비밀번호는 어젯밤 시트에서 골라 둔 네 칸이야. 순서대로:</p><p class="mono" style="font-size:22px"><strong>B2, D4, A1, C5</strong></p><p>그런데 내가 고른 뒤에 다들 시트를 손댔더라. 칸 이름은 바뀌어도 내가 고른 <strong>칸 자체</strong>는 그대로야.</p><p>- 몽이</p></div>`},
- vv:{n:'청소 규정',h:()=>`<div class="paper"><p><strong>툼스톤 수거 규정</strong></p><p>모든 강아지가 삭제 사실을 확인한 것만 완전히 버릴 수 있다. 삭제 시각이 <code>7@c3</code>이면, 세 마리 모두 <code>c3</code>의 소식을 <code>7</code> 이상까지 받았어야 한다.</p><p>누가 어디까지 받았는지:</p><div class="scroll"><table class="mono"><tr><th>받은 쪽</th><th>0a 소식</th><th>5e 소식</th><th>c3 소식</th></tr><tr><td>몽이 0a</td><td>12</td><td>7</td><td>9</td></tr><tr><td>보리 5e</td><td>10</td><td>11</td><td>6</td></tr><tr><td>초코 c3</td><td>8</td><td>9</td><td>13</td></tr></table></div></div>`},
- cable:{n:'랜 케이블',h:()=>`<p>서버 랙에 꽂는 케이블이다.</p>`},
- lever:{n:'전원 레버',h:()=>`<p>와플 기계 안에 숨겨져 있던 레버다. 서버 랙에 맞을 것 같다.</p>`},
- fuse:{n:'퓨즈',h:()=>`<p>휴지통 바닥에 있던 퓨즈다. 서버 랙에 들어간다.</p>`},
- cards:{n:'Change 카드',h:()=>`<p>잠금을 풀 때마다 한 장씩 나온다. 모두 같은 Counter에 대한 변경이다.</p>${cards()}`}
-};
-const CARDS={drawer:['#14 · 0a','+120'],safe:['#21 · c3','−45'],tin:['#9 · 5e','+300'],iron:['#30 · f1','+8'],bin:['#14 · 0a','+120'],rack:['#22 · c3','+17']};
-const cards=()=>`<div class="cards mono">${STAGES.filter(k=>CARDS[k]&&S.solved[k]).map(k=>`<div class="card"><span>Change ${CARDS[k][0]}</span><strong>${CARDS[k][1]}</strong></div>`).join('')||'<p>아직 카드가 없다.</p>'}</div>`;
-const TAPE=["4@c3 · 'E'를 3@c3 뒤에","2@0a · 'H'를 1@0a 뒤에","6@c3 · 5@5e 삭제","3@5e · 'A'를 HEAD 뒤에","3@0a · 'C'를 1@0a 뒤에","5@0a · 4@5e 삭제","3@c3 · 'L'을 HEAD 뒤에","5@5e · 'I'를 3@c3 뒤에","1@0a · 'S'를 HEAD 뒤에","5@c3 · 3@0a 삭제","4@5e · 'T'를 3@5e 뒤에"];
-const LOG=[['08:30','5@5e','첫째','1'],['08:40','5@0a','첫째','8'],['08:51','6@0a','둘째','3'],['09:02','3@c3','첫째','4'],['09:03','8@0a','둘째','9'],['09:10','11@0a','넷째','5'],['09:11','4@c3','넷째','2'],['09:58','7@c3','둘째','5'],['10:01','9@c3','셋째','0'],['10:05','10@c3','넷째','7'],['10:20','9@5e','셋째','6']];
-const GRID=[[5,8,9,7,8],[0,5,7,5,7],[3,6,3,1,4],[8,9,9,4,0],[8,6,1,3,4],[7,6,9,3,5]];
-const TOYS=[['테니스공','9@0a'],['낡은 인형','7@5e'],['고무 닭','10@c3'],['간식 봉지','6@0a'],['밧줄','8@5e'],['뼈다귀','5@c3'],['양말 한 짝','7@c3'],['찢긴 신문','8@0a']];
-const HINT={
- drawer:['모니터의 커서 네 개는 그냥 떠도는 게 아니다. 커서 하나만 눈으로 끝까지 따라가 보자.','커서마다 숫자 하나를 그린다. 숫자를 읽는 순서는 벽의 단체 사진 속 목걸이 색 순서다.','7LSI66GdIDcsIOyjvO2ZqSAyLCDrs7TrnbwgNiwg7YyM656RIDMuIOuLteydgCA3MjYzLg=='],
- safe:['프린터의 기록에는 시계가 두 종류 있다. 강아지들의 벽시계는 서로 맞지 않는다.','화이트보드 1번과 2번 규칙을 쓰자. 자리마다 TimeTicket이 가장 큰 기록 하나만 남는다. 숫자가 같으면 뒤의 이름을 비교한다.','7LKr7Ke4IDVANWUg4oaSIDEsIOuRmOynuCA4QDBhIOKGkiA5LCDshYvsp7ggOUBjMyDihpIgMCwg64S37Ke4IDExQDBhIOKGkiA1LiDri7XsnYAgMTkwNS4='],
- tin:['1@0a부터 번호가 작은 순서로 한 글자씩 놓아 보자. 화이트보드 3번 규칙이 필요하다.','HEAD 바로 뒤에 온 글자는 셋이다. 번호가 큰 것이 앞에 온다. 삭제는 다 놓은 뒤에 지우면 된다.','7IKt7KCcIOyghOyXkOuKlCBMIEkgRSBBIFQgUyBDIEgsIOyCreygnCDtm4Tsl5DripQgTEVBU0gu'],
- iron:['서랍의 메모는 옛날 칸 이름이다. 노트북 옆 변경 기록을 위에서부터 따라가며 칸이 어디로 옮겨 갔는지 보자.','종이에 옛 칸 네 개를 표시하고 변경을 하나씩 적용하자. 새 행이 끼면 아래 행은 번호가 하나씩 밀린다.','QjLripQg7KeA6riIIEQxKDcpLCBENOuKlCDsp4DquIggRTQoMCksIEEx64qUIOyngOq4iCBDNig5KSwgQzXripQg7KeA6riIIEI1KDYpLiDri7XsnYAgNzA5Ni4='],
- bin:['금고에서 나온 청소 규정이 필요하다. 한 마리라도 소식을 못 받은 삭제는 아직 버리면 안 된다.','열마다 가장 작은 수를 고르자. 0a는 8, 5e는 7, c3는 6이다. 삭제 시각이 이 수 이하면 버려도 된다.','64Kh7J2AIOyduO2YlSg3QDVlKSwg6rCE7IudIOu0ieyngCg2QDBhKSwg67yI64uk6reAKDVAYzMpLCDssKLquLQg7Iug66y4KDhAMGEpIOuEpCDqsJzrpbwg6rOg66W464ukLg=='],
- rack:['간식통, 와플 기계, 휴지통에서 부품을 모두 모아야 랙이 켜진다.','초코는 한 번밖에 동기화하지 못한다. 그 한 번에 모든 변경을 받으려면 언제 해야 할까?','66q97J20LCDrs7TrpqwsIOuLqOy2lOulvCDtlZwg67KI7JSpIOuPmeq4sO2ZlO2VnCDrkqQg7LSI7L2U66W8IOuPmeq4sO2ZlO2VmOqzoCwg64uk7IucIOuqveydtCwg67O066asLCDri6jstpTrpbwg64+Z6riw7ZmU7ZWc64ukLg=='],
- door:['Counter는 순서와 상관없이 모든 Change를 더한다. 시작값은 문에 적혀 있다.','카드의 번호를 잘 보자. 같은 Change가 두 번 도착해도 한 번만 적용된다.','MjAwMCArIDEyMCAtIDQ1ICsgMzAwICsgOCArIDE3ID0gMjQwMC4g64u17J2AIDI0MDAu']};
-
-/* ---------- 규칙 ---------- */
-const has=k=>S.items.includes(k);
-const give=(...k)=>{for(const i of k)if(!has(i))S.items.push(i)};
-const REWARD={drawer:['tape','memo','cards'],safe:['vv','cards'],tin:['cable','cards'],iron:['lever','cards'],bin:['fuse','cards'],rack:['cards'],door:[]};
-const TEXT={drawer:'서랍이 열렸다. 입력 기록 테이프와 접힌 메모, Change 카드를 얻었다.',safe:'금고가 열렸다. 청소 규정과 Change 카드를 얻었다.',tin:'간식통이 열렸다. 랜 케이블과 Change 카드를 얻었다.',iron:'와플 기계가 열렸다. 전원 레버와 Change 카드를 얻었다.',bin:'휴지통이 비워졌다. 바닥에서 퓨즈와 Change 카드를 얻었다.',rack:'모든 복제본이 같아졌다. 출입문에 전원이 들어왔고 Change 카드가 나왔다.'};
-const HASH={"drawer":"1nonf2k","safe":"vxwt6z","tin":"1f15yfv","iron":"2h2u43","bin":"jne1ro","door":"1ntsiiv"};
-const TRAP={"o20cf2":"벽시계 순서로 읽은 것 같다. 강아지들의 시계는 서로 맞지 않는다.","1lcc0os":"지금 칸 이름으로 읽은 것 같다. 메모는 바뀌기 전의 칸 이름이다.","s1cjou":"같은 Change를 두 번 더한 것 같다."};
-const solve=k=>{if(S.solved[k])return;S.solved[k]=Date.now();give(...REWARD[k]);if(k==='door')S.end=Date.now();save();draw();if(k==='door')finish();else{$('say').textContent=TEXT[k];open(k)}};
-const lock=(k,label,num)=>S.solved[k]?`<p class="msg ok">${TEXT[k]}</p>`:`<form data-lock="${k}"><label>${label}<input id="in-${k}" autocomplete="off" autocapitalize="characters" ${num?'inputmode="numeric" maxlength="4"':'maxlength="12"'}></label><button class="go">열기</button></form><p class="msg" role="status"></p>`;
-const activeHints=()=>STAGES.filter(k=>!S.solved[k]&&(k==='drawer'||k==='safe'||(k==='tin'||k==='iron')&&S.solved.drawer||k==='bin'&&S.solved.safe||k==='rack'&&S.solved.tin&&S.solved.iron&&S.solved.bin||k==='door'&&S.solved.rack));
-const nHints=()=>Object.values(S.hints).reduce((a,b)=>a+b,0);
-const show=s=>/^[A-Za-z0-9+/=]{24,}$/.test(s)?dec(s):s;
-
-/* ---------- 화면 ---------- */
-let toys=new Set(), rk, raf=0;
-const VIEW={
- board:()=>`<div class="paper"><p><strong>1. 누가 먼저인가</strong><br>모든 작업에는 <code>숫자@이름</code> 꼴의 TimeTicket이 붙는다. 숫자가 크면 나중이다. 숫자가 같으면 이름을 비교하고, 순서는 <code>0a &lt; 5e &lt; c3 &lt; f1</code>이다. 벽시계는 믿지 않는다.</p><p><strong>2. Object</strong><br>같은 키에 여러 값을 쓰면 TimeTicket이 가장 큰 값만 남는다.</p><p><strong>3. Text</strong><br>글자는 “무엇의 바로 뒤”에 넣는다. 같은 글자 뒤에 여럿이 넣었다면 TimeTicket이 큰 쪽이 더 앞에 온다. 먼저 있던 글자와 그 뒤에 딸린 글자들은 통째로 뒤로 밀린다. 지운 글자는 보이지 않지만 자리는 남는다.</p><p><strong>4. Counter</strong><br>더한 값은 모두 합친다. 도착 순서는 상관없다.</p></div>`,
- photo:()=>`<svg viewBox="0 0 560 230" class="mon" role="img" aria-label="왼쪽부터 초록, 주황, 보라, 파랑 목걸이를 한 강아지 네 마리"><rect width="560" height="230" fill="#7fc3c9"/><path d="M0 170Q140 130 280 165T560 155V230H0Z" fill="#4e9a75"/>${order.map((c,i)=>`<g transform="translate(${40+i*130} 74) scale(1.05)">${face(C[c])}</g>`).join('')}</svg><p style="margin-top:12px">왼쪽부터 보리, 몽이, 초코, 단추. 뒷면에는 “언제나 이 순서로”라고 적혀 있다.</p>`,
- monitor:()=>`<p>아직 접속 중인 네 마리의 Presence가 보인다. 커서의 지금 위치만 보이고 지나간 자취는 남지 않는다.</p><svg id="mon" class="mon" viewBox="0 0 560 260" role="img" aria-label="색이 다른 커서 네 개가 각자 숫자 모양으로 움직인다">${CUR.map(([c,,x,y])=>`<g id="c-${c}"><path d="M0 0L20 9 11 12 8 21Z" fill="${C[c]}" stroke="#fff3e6" stroke-width="1.5"/></g>`).join('')}</svg><label style="display:block;margin-top:12px">재생 위치<input type="range" id="scrub" min="0" max="1000" value="0"></label><div class="row"><button id="pp">일시정지</button></div>`,
- log:()=>`<p>금고 비밀번호 네 자리를 셋이 오프라인에서 각자 바꿨다. 출력물에는 모든 기록이 남아 있다.</p><div class="paper scroll"><table class="mono"><tr><th>벽시계</th><th>TimeTicket</th><th>자리</th><th>값</th></tr>${LOG.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>`,
- drawer:()=>`<p>네 자리 숫자 자물쇠가 달려 있다. 손잡이에 커서 모양 스티커가 붙어 있다.</p>`+lock('drawer','숫자 네 자리',1),
- safe:()=>`<p>네 자리 비밀번호를 묻는다. 문에 “마지막에 쓴 값이 이긴다”라고 적혀 있다.</p>`+lock('safe','숫자 네 자리',1),
- tin:()=>`<p>알파벳 자물쇠가 달린 간식통이다. 다섯 글자를 맞춰야 한다.</p>`+lock('tin','영어 단어'),
- sheet:()=>`<p>Wafflebase 시트가 열려 있다. 어젯밤 이후 바뀐 내용은 아래와 같다.</p><div class="paper"><ol style="margin:0;padding-left:22px"><li>3행 위에 새 행을 넣음</li><li>C열을 A열 앞으로 옮김</li><li>1행을 맨 아래로 옮김</li><li>맨 왼쪽에 새 열을 넣음</li></ol></div><div class="paper scroll"><table class="sheet mono"><tr><th></th>${'ABCDE'.split('').map(c=>`<th>${c}</th>`).join('')}</tr>${GRID.map((r,i)=>`<tr><th>${i+1}</th>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table></div><p>행과 열은 위치가 아니라 고유 ID로 기억된다. 위치가 바뀌어도 칸은 자기 값을 갖고 따라간다.</p>`,
- iron:()=>`<p>와플 무늬 덮개에 네 자리 자물쇠가 있다. 옆에 작은 표 모양이 새겨져 있다.</p>`+lock('iron','숫자 네 자리',1),
- bin:()=>S.solved.bin?`<p class="msg ok">${TEXT.bin}</p>`:`<p>지운 물건들이 아직 쌓여 있다. 꼬리표에는 삭제된 시각이 적혀 있다. 지금 완전히 버려도 되는 것을 <strong>모두</strong> 골라야 한다.</p><div class="toys">${TOYS.map(([n,t],i)=>`<button data-toy="${i}" aria-pressed="${toys.has(i)}">${n}<br><span class="mono">${t}</span></button>`).join('')}</div><button class="go" id="gc">고른 것 버리기</button><p class="msg" role="status"></p>`,
- rack:()=>{
-  if(S.solved.rack)return`<p class="msg ok">${TEXT.rack}</p>`;
-  const need=[['cable','랜 케이블'],['lever','전원 레버'],['fuse','퓨즈']].filter(([k])=>!has(k));
-  if(need.length)return`<p>전원이 꺼져 있다. 빈 자리를 보니 부품 ${need.length}개가 모자란다.</p><ul>${need.map(n=>`<li>${n[1]}</li>`).join('')}</ul>`;
-  rk??=newRack();const d=s=>`<div class="dots" aria-label="변경 ${s.size}개 보유">${RC.map(([k])=>`<i style="${s.has(k)?`background:${C[k]};border-color:${C[k]}`:''}"></i>`).join('')}</div>`;
-  return`<p>동기화하면 자기 변경을 서버로 보내고, 서버에 있는 변경을 모두 받는다. 노트북 배터리가 얼마 남지 않았다. 네 대가 모두 네 가지 색을 갖게 만들자.</p><div class="rep srv" style="margin-bottom:10px"><strong>서버</strong>${d(rk.srv)}</div><div class="reps">${RC.map(([k,n])=>`<div class="rep"><strong>${n}</strong>${d(rk.r[k])}<button data-sync="${k}" ${rk.b[k]?'':'disabled'}>동기화 (${rk.b[k]}번)</button></div>`).join('')}</div><button id="rr">배터리 갈고 다시</button><p class="msg bad" role="status">${Object.values(rk.b).some(Boolean)?'':'배터리가 모두 떨어졌는데 아직 서로 다르다.'}</p>`},
- door:()=>S.solved.rack?`<div class="paper"><p><strong>출입문 Counter</strong></p><p class="mono" style="font-size:22px">시작값 2000</p><p>받은 Change를 모두 반영한 값을 입력하세요. 네트워크가 불안정해 같은 Change가 다시 도착할 수 있습니다.</p></div>${cards()}`+lock('door','최종 값',1):`<p>전자식 잠금장치의 불이 꺼져 있다. 화면에 “복제본이 서로 달라 문을 열 수 없음”이라는 글자가 희미하게 보인다. 서버 랙부터 살려야 할 것 같다.</p>`,
- dog:()=>`<p>요키가 한쪽 눈을 뜬다. 힌트 하나를 볼 때마다 기록에 1분이 더해지고, 세 번째 힌트는 정답이다.</p>${activeHints().map(k=>{const n=S.hints[k]||0;return`<div class="hint"><h3>${NAMES[k]}</h3>${HINT[k].slice(0,n).map(t=>`<p>${show(t)}</p>`).join('')}${n<3?`<button data-hint="${k}">${n===2?'정답 보기':`${n+1}번째 힌트 보기`}</button>`:''}</div>`}).join('')}`
-};
-const RC=[['o','몽이'],['g','보리'],['p','초코'],['b','단추']];
-const newRack=()=>({srv:new Set(),r:Object.fromEntries(RC.map(([k])=>[k,new Set([k])])),b:{o:2,g:2,p:1,b:2}});
-const CUR=[['b','M12 20C40-8 95 10 80 45 72 62 50 64 40 64 60 64 95 72 90 102 84 142 25 140 10 115',30,70],['p','M80 12C30 20 8 70 12 95 16 140 88 140 88 95 88 60 25 60 13 92',165,30],['g','M10 10H90L40 130',300,85],['o','M12 40C12-5 90-5 88 42 86 75 30 100 10 130H92',425,40]];
-
-let cur=null,pos=0,run=true,last=0;
-const place=()=>{for(const [c,d,x,y] of CUR){const p=place[c]??=(()=>{const e=document.createElementNS('http://www.w3.org/2000/svg','path');e.setAttribute('d',d);return e})();const q=p.getPointAtLength(p.getTotalLength()*Math.min(1,pos/.88));$('c-'+c)?.setAttribute('transform',`translate(${x+q.x} ${y+q.y})`)}};
-const tick=t=>{if(cur!=='monitor'||!$('mon'))return;if(run){pos=(pos+Math.min(50,t-last)/6500)%1;$('scrub').value=pos*1000}last=t;place();raf=requestAnimationFrame(tick)};
-const open=k=>{cancelAnimationFrame(raf);cur=k;$('dt').textContent=NAMES[k]||ITEMS[k]?.n||'요키';$('body').innerHTML=(VIEW[k]||ITEMS[k].h)();if(!$('dlg').open)$('dlg').showModal();
- if(k==='monitor'){pos=0;run=!matchMedia('(prefers-reduced-motion:reduce)').matches;$('pp').textContent=run?'일시정지':'재생';last=performance.now();raf=requestAnimationFrame(tick)}
- $('body').querySelector('input[id^=in-]')?.focus()};
-const fmt=s=>`${String(Math.floor(s/60)).padStart(2,'0')}:${String(Math.floor(s%60)).padStart(2,'0')}`;
-const finish=()=>{cur='end';cancelAnimationFrame(raf);const used=Math.floor((S.end-S.t0)/1000),n=nHints(),tot=used+n*60;
- $('dt').textContent='문이 열렸다';$('body').innerHTML=`<svg viewBox="0 0 560 150" class="mon" role="img" aria-label="문 앞에 모인 강아지 네 마리"><rect width="560" height="150" fill="#f0b23b"/>${order.map((c,i)=>`<g transform="translate(${50+i*125} 44) scale(.95)">${face(C[c])}</g>`).join('')}</svg><p style="margin-top:14px">모든 복제본이 같은 상태가 되었습니다. Yorkie night에 오신 것을 환영합니다.</p><p id="rteam"></p><div class="score">${fmt(tot)}</div><p>실제 시간 ${fmt(used)}, 힌트 ${n}개. ${tot<=LIMIT?'제한 시간 안에 탈출했습니다.':'제한 시간은 넘겼지만 문은 열렸습니다.'}</p><button class="go" id="copy">결과 복사</button><p class="msg" role="status"></p>`;
- $('rteam').textContent=S.team;if(!$('dlg').open)$('dlg').showModal()};
-const clock=()=>{if(!S.t0)return;const r=LIMIT-Math.floor(((S.end||Date.now())-S.t0)/1000);$('time').textContent=r>=0?fmt(r):'+'+fmt(-r);$('time').classList.toggle('over',r<0)};
-const draw=()=>{const on=!!S.t0;$('intro').hidden=on;$('hud').hidden=$('play').hidden=!on;units();$('led').setAttribute('fill',S.solved.rack?'#23c176':'#ff6b6f');
- $('team').textContent=S.team;$('prog').textContent=`잠금 ${STAGES.filter(k=>S.solved[k]).length} / ${STAGES.length}`;
- $('nav').innerHTML=Object.entries(NAMES).map(([k,n])=>`<button data-o="${k}" class="${S.solved[k]?'done':''}">${n}</button>`).join('');
- $('invw').hidden=!S.items.length;$('inv').innerHTML=S.items.map(k=>`<button data-o="${k}">${ITEMS[k].n}</button>`).join('');
- document.querySelectorAll('.hot').forEach(g=>{const k=g.dataset.o;g.setAttribute('role','button');g.setAttribute('tabindex',on?0:-1);g.setAttribute('aria-label',NAMES[k]||'요키')});clock()};
-
-/* ---------- 입력 ---------- */
-const touch=e=>{const o=e.target.closest('[data-o]');if(!o)return;if(!S.t0){$('tname').focus();return}if(S.end){finish();return}open(o.dataset.o)};
-document.querySelector('main').addEventListener('click',touch);
-document.querySelector('.room').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();touch(e)}});
-$('start').addEventListener('submit',e=>{e.preventDefault();S=fresh();S.team=$('tname').value.trim()||'이름 없는 팀';S.t0=Date.now();rk=null;toys.clear();save();draw();$('say').textContent='문이 등 뒤에서 잠겼다. 모니터와 프린터가 아직 켜져 있다.'});
-$('hintBtn').addEventListener('click',()=>S.end?finish():open('dog'));
-let arm=0;$('reset').addEventListener('click',()=>{const b=$('reset');if(!arm){b.textContent='한 번 더 누르면 초기화';arm=setTimeout(()=>{arm=0;b.textContent='처음부터'},3000);return}clearTimeout(arm);arm=0;b.textContent='처음부터';S=fresh();rk=null;toys.clear();save();draw();$('tname').value=''});
-$('x').addEventListener('click',()=>$('dlg').close());
-$('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))$('dlg').close()});
-$('dlg').addEventListener('close',()=>{cur=null;cancelAnimationFrame(raf)});
-const msg=(t,ok)=>{const m=$('body').querySelector('.msg');if(m){m.textContent=t;m.className='msg '+(ok?'ok':'bad')}};
-$('body').addEventListener('submit',e=>{e.preventDefault();const k=e.target.dataset.lock,v=norm($('in-'+k).value);if(!v)return;const x=h(k+':'+v);if(x===HASH[k])solve(k);else msg(TRAP[x]||'열리지 않는다.')});
-$('body').addEventListener('input',e=>{if(e.target.id==='scrub'){pos=e.target.value/1000;run=false;$('pp').textContent='재생'}});
-$('body').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
- if(d.toy){const i=+d.toy;toys.has(i)?toys.delete(i):toys.add(i);b.setAttribute('aria-pressed',toys.has(i))}
- else if(b.id==='gc'){if(!toys.size)return msg('아무것도 고르지 않았다.');h('bin:'+[...toys].sort().join(''))===HASH.bin?solve('bin'):msg('휴지통이 거부했다. 아직 버리면 안 되는 것이 섞였거나, 버려도 되는 것이 남았다.')}
- else if(d.sync){const k=d.sync,r=rk.r[k];for(const c of r)rk.srv.add(c);for(const c of rk.srv)r.add(c);rk.b[k]--;if(Object.values(rk.r).every(s=>s.size===4))solve('rack');else open('rack')}
- else if(b.id==='rr'){rk=newRack();open('rack')}
- else if(d.hint){S.hints[d.hint]=(S.hints[d.hint]||0)+1;save();open('dog')}
- else if(b.id==='pp'){run=!run;b.textContent=run?'일시정지':'재생'}
- else if(b.id==='copy'){const t=`[마지막 동기화] ${S.team} · ${$('body').querySelector('.score').textContent} · 힌트 ${nHints()}개`;try{await navigator.clipboard.writeText(t);msg('복사했습니다.',1)}catch{msg(t,1)}}
-});
-setInterval(clock,500);
-const boot=d=>{load(d);draw();if(S.end)finish()};
-window.claude?.hot?.snapshot?.(()=>S);
-window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data);
-}
+{{file:story.js}}
 </script>
-</body></html>
+<script>
+{{file:game.js}}
+</script>
+</body>
+</html>
